@@ -1,0 +1,47 @@
+<div class="header">
+  <h1>Mis proyectos</h1>
+  <button mat-flat-button color="primary" (click)="toggleForm()">
+    <mat-icon>add</mat-icon>
+    Nuevo proyecto
+  </button>
+</div>
+
+@if (showForm()) {
+  <mat-card class="form-card">
+    <form [formGroup]="form" (ngSubmit)="createProject()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="name" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Descripcion</mat-label>
+        <textarea matInput formControlName="description" rows="2"></textarea>
+      </mat-form-field>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <button mat-flat-button color="primary" type="submit">Crear</button>
+    </form>
+  </mat-card>
+}
+
+@if (loading()) {
+  <p>Cargando...</p>
+} @else if (projects().length === 0) {
+  <p>Aun no tienes proyectos. Crea el primero.</p>
+} @else {
+  <div class="project-grid">
+    @for (project of projects(); track project.id) {
+      <mat-card class="project-card" (click)="openBoard(project.id)">
+        <div class="project-card-header">
+          <h2>{{ project.name }}</h2>
+          <mat-chip>{{ project.currentUserRole === 'OWNER' ? 'Propietario' : 'Miembro' }}</mat-chip>
+        </div>
+        <p>{{ project.description || 'Sin descripcion' }}</p>
+      </mat-card>
+    }
+  </div>
+}

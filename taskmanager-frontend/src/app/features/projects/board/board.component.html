@@ -1,0 +1,86 @@
+<a routerLink="/projects" class="back-link">&larr; Mis proyectos</a>
+
+<div class="header">
+  <h1>{{ project()?.name }}</h1>
+  <button mat-flat-button color="primary" (click)="toggleForm()">
+    <mat-icon>add</mat-icon>
+    Nueva tarea
+  </button>
+</div>
+
+@if (showForm()) {
+  <mat-card class="form-card">
+    <form [formGroup]="form" (ngSubmit)="createTask()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Titulo</mat-label>
+        <input matInput formControlName="title" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Descripcion</mat-label>
+        <textarea matInput formControlName="description" rows="2"></textarea>
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Prioridad</mat-label>
+          <mat-select formControlName="priority">
+            <mat-option value="LOW">Baja</mat-option>
+            <mat-option value="MEDIUM">Media</mat-option>
+            <mat-option value="HIGH">Alta</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha limite</mat-label>
+          <input matInput type="date" formControlName="dueDate" />
+        </mat-form-field>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <button mat-flat-button color="primary" type="submit">Crear tarea</button>
+    </form>
+  </mat-card>
+}
+
+<div class="board">
+  @for (status of statuses; track status) {
+    <div class="column">
+      <h2>{{ statusLabels[status] }} ({{ columns()[status].length }})</h2>
+
+      @for (task of columns()[status]; track task.id) {
+        <mat-card class="task-card">
+          <div class="task-header">
+            <h3>{{ task.title }}</h3>
+            <span class="priority-chip" [class]="priorityClass(task.priority)">{{ task.priority }}</span>
+          </div>
+
+          @if (task.description) {
+            <p class="task-desc">{{ task.description }}</p>
+          }
+
+          @if (task.dueDate) {
+            <p class="due-date">Vence: {{ task.dueDate }}</p>
+          }
+
+          <div class="task-actions">
+            <mat-form-field appearance="outline" class="status-select">
+              <mat-select [value]="task.status" (selectionChange)="moveTask(task, $event.value)">
+                @for (s of statuses; track s) {
+                  <mat-option [value]="s">{{ statusLabels[s] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <button mat-icon-button (click)="deleteTask(task)" aria-label="Eliminar tarea">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

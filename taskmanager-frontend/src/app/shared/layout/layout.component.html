@@ -1,0 +1,14 @@
+<mat-toolbar color="primary">
+  <a routerLink="/projects" class="brand">Task Manager</a>
+  <span class="spacer"></span>
+  @if (authService.currentUser(); as user) {
+    <span class="user-name">{{ user.name }}</span>
+    <button mat-icon-button (click)="logout()" aria-label="Cerrar sesion">
+      <mat-icon>logout</mat-icon>
+    </button>
+  }
+</mat-toolbar>
+
+<div class="content">
+  <router-outlet></router-outlet>
+</div>
